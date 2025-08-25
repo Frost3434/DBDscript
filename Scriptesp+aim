@@ -1,0 +1,130 @@
+local Workspace = game:GetService("Workspace")
+
+-- Aguarda o Map existir uma vez
+local map = Workspace:WaitForChild("Map")
+
+-- Cria o highlight verde para o Generator
+local function criarHighlight(model)
+	if not model:IsA("Model") then return end
+	if model:FindFirstChild("GeneratorHighlight") then return end
+
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "GeneratorHighlight"
+	highlight.FillColor = Color3.fromRGB(0, 255, 0)
+	highlight.OutlineColor = Color3.fromRGB(0, 180, 0)
+	highlight.FillTransparency = 0.2
+	highlight.OutlineTransparency = 0
+	highlight.Adornee = model
+	highlight.Parent = model
+end
+
+-- Aplica highlight a todos os Generators existentes
+local function aplicarEmTodosGeneratores()
+	for _, obj in ipairs(map:GetChildren()) do
+		if obj.Name == "Generator" and obj:IsA("Model") then
+			criarHighlight(obj)
+		end
+	end
+end
+
+-- Aplicar no início
+aplicarEmTodosGeneratores()
+
+-- Detecta quando novos Generators forem adicionados
+map.ChildAdded:Connect(function(child)
+	if child.Name == "Generator" and child:IsA("Model") then
+		task.wait() -- Garante que carregou
+		criarHighlight(child)
+	end
+end)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Cria um highlight vermelho para um personagem
+local function aplicarHighlight(personagem)
+	if not personagem or not personagem:IsA("Model") then return end
+	if personagem:FindFirstChild("PlayerHighlight") then return end
+
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "PlayerHighlight"
+	highlight.FillColor = Color3.fromRGB(255, 0, 0) -- Vermelho
+	highlight.OutlineColor = Color3.fromRGB(180, 0, 0)
+	highlight.FillTransparency = 0.3
+	highlight.OutlineTransparency = 0
+	highlight.Adornee = personagem
+	highlight.Parent = personagem
+end
+
+-- Aplica highlight a todos os jogadores exceto o local player
+local function aplicarEmTodos()
+	for _, player in pairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer then
+			local char = player.Character
+			if char then
+				aplicarHighlight(char)
+			end
+		end
+	end
+end
+
+-- Quando um novo jogador entra
+Players.PlayerAdded:Connect(function(player)
+	if player == LocalPlayer then return end
+
+	player.CharacterAdded:Connect(function(character)
+		aplicarHighlight(character)
+	end)
+end)
+
+-- Quando um jogador respawna
+for _, player in pairs(Players:GetPlayers()) do
+	if player ~= LocalPlayer then
+		player.CharacterAdded:Connect(function(character)
+			aplicarHighlight(character)
+		end)
+	end
+end
+
+-- Aplica nos já existentes
+aplicarEmTodos()
+
+local Workspace = game:GetService("Workspace")
+
+-- Aguarda o Map existir
+local map = Workspace:WaitForChild("Map")
+
+-- Cria um highlight rosa para um Palletwrong
+local function criarHighlight(model)
+	if not model:IsA("Model") then return end
+	if model:FindFirstChild("PalletwrongHighlight") then return end
+
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "PalletwrongHighlight"
+	highlight.FillColor = Color3.fromRGB(255, 105, 180) -- Rosa
+	highlight.OutlineColor = Color3.fromRGB(200, 80, 150)
+	highlight.FillTransparency = 0.2
+	highlight.OutlineTransparency = 0
+	highlight.Adornee = model
+	highlight.Parent = model
+end
+
+-- Aplica highlight em todos os Palletwrong existentes dentro de Map
+local function aplicarEmTodosPallets()
+	for _, obj in ipairs(map:GetChildren()) do
+		if obj.Name == "Palletwrong" and obj:IsA("Model") then
+			criarHighlight(obj)
+		end
+	end
+end
+
+-- Aplica no início
+aplicarEmTodosPallets()
+
+-- Aplica quando novos Palletwrong forem adicionados ao Map
+map.ChildAdded:Connect(function(child)
+	if child.Name == "Palletwrong" and child:IsA("Model") then
+		task.wait() -- Pequena espera para garantir que carregou
+		criarHighlight(child)
+	end
+end)
